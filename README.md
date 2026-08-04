@@ -259,8 +259,8 @@ admin_reports -- پیام‌های ادمین به دانش‌آموز
 Host:     postgres (داخل Docker)
 Port:     5432
 Database: schooldb
-User:     schoolbot
-Password: SchoolBot2026
+User:     postgresUser
+Password: postgresPassword
 ```
 
 ### بکاپ دستی
