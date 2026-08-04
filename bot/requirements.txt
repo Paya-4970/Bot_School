@@ -1,0 +1,8 @@
+python-telegram-bot[job-queue]==20.7
+python-dotenv
+matplotlib
+pytz
+pandas
+openpyxl
+jdatetime
+psycopg2-binary

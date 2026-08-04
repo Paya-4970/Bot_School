@@ -1,0 +1,105 @@
+{% extends "school_panel/base.html" %}
+{% block title %}داشبورد{% endblock %}
+{% block nav_dash %}active{% endblock %}
+
+{% block content %}
+<h4 class="mb-4">📊 داشبورد — {{ today }}</h4>
+
+<!-- کارت‌های آماری -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card stat-card blue p-3">
+      <div class="text-muted small">کل دانش‌آموزان</div>
+      <div class="num text-primary">{{ total_students }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card green p-3">
+      <div class="text-muted small">گزارش داده امروز</div>
+      <div class="num text-success">{{ reported_today }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card red p-3">
+      <div class="text-muted small">گزارش نداده امروز</div>
+      <div class="num text-danger">{{ missing_today }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card orange p-3">
+      <div class="text-muted small">مطالعه این هفته (دقیقه)</div>
+      <div class="num text-warning">{{ total_this_week }}</div>
+      <div class="small {% if week_diff >= 0 %}text-success{% else %}text-danger{% endif %}">
+        {% if week_diff >= 0 %}▲{% else %}▼{% endif %} {{ week_diff|floatformat:0 }} نسبت به هفته قبل
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- نمودار مطالعه هر درس -->
+  <div class="col-md-5">
+    <div class="card p-3">
+      <h6 class="mb-3">📚 مطالعه هر درس این هفته</h6>
+      <canvas id="subjectChart" height="220"></canvas>
+    </div>
+  </div>
+
+  <!-- برترین دانش‌آموزان -->
+  <div class="col-md-4">
+    <div class="card p-3">
+      <h6 class="mb-3">🏆 برترین‌های این هفته</h6>
+      <table class="table table-sm">
+        <thead><tr><th>#</th><th>نام</th><th>دقیقه</th></tr></thead>
+        <tbody>
+          {% for s in top_students %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ s.student__full_name }}</td>
+            <td><b>{{ s.total }}</b></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3" class="text-muted text-center">داده‌ای نیست</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- گزارش نداده‌های دیروز -->
+  <div class="col-md-3">
+    <div class="card p-3">
+      <h6 class="mb-3">⚠️ گزارش نداده‌های دیروز</h6>
+      {% for s in missing_list %}
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <a href="/student/{{ s.id }}/" class="text-decoration-none small">{{ s.full_name }}</a>
+      </div>
+      {% empty %}
+      <p class="text-success small">✅ همه دیروز گزارش دادن!</p>
+      {% endfor %}
+      {% if missing_today > 10 %}
+      <div class="text-muted small mt-2">و {{ missing_today|add:"-10" }} نفر دیگر...</div>
+      {% endif %}
+      <a href="/study-logs/?date={{ yesterday }}&study=missing"
+         class="btn btn-sm btn-outline-danger mt-2 w-100">مشاهده همه</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const subjectData = {
+  labels: [{% for s in subject_stats %}"{{ s.subject__name }}",{% endfor %}],
+  datasets: [{
+    data:  [{% for s in subject_stats %}{{ s.total }},{% endfor %}],
+    backgroundColor: ["#0d6efd","#198754","#dc3545","#fd7e14","#6f42c1","#20c997","#ffc107"],
+  }]
+};
+new Chart(document.getElementById("subjectChart"), {
+  type: "doughnut",
+  data: subjectData,
+  options: { plugins: { legend: { position: "bottom" } }, responsive: true }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,9 @@
+services:
+  bot:
+    build: .
+    container_name: school_bot_new
+    restart: always                  # اگه crash کرد یا VPS ری‌استارت شد، خودکار بالا میاد
+    env_file: .env                   # توکن رو از اینجا می‌خونه
+    volumes:
+      - ./pdfs:/app/pdfs             # PDF ها خارج از container هستن
+      - ./school.db:/app/school.db   # دیتابیس خارج از container هستن

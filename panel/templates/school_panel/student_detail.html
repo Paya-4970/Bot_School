@@ -1,0 +1,126 @@
+{% extends "school_panel/base.html" %}
+{% block title %}{{ student.full_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-4 gap-3">
+  <a href="/dashboard/" class="btn btn-sm btn-outline-secondary">← برگشت</a>
+  <h4 class="mb-0">👤 {{ student.full_name }}</h4>
+  <span class="badge {% if student.telegram_id %}bg-success{% else %}bg-secondary{% endif %}">
+    {% if student.telegram_id %}فعال{% else %}لاگین نکرده{% endif %}
+  </span>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card stat-card blue p-3">
+      <div class="text-muted small">مطالعه این هفته</div>
+      <div class="num text-primary">{{ total_this }}</div>
+      <div class="small text-muted">دقیقه</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card {% if diff >= 0 %}green{% else %}red{% endif %} p-3">
+      <div class="text-muted small">نسبت به هفته قبل</div>
+      <div class="num {% if diff >= 0 %}text-success{% else %}text-danger{% endif %}">
+        {% if diff >= 0 %}+{% endif %}{{ diff }}
+      </div>
+      <div class="small text-muted">دقیقه</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card orange p-3">
+      <div class="text-muted small">گزارش‌های ارسالی</div>
+      <div class="num text-warning">{{ reports|length }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card p-3">
+      <div class="text-muted small">یوزرنیم</div>
+      <div class="fw-bold mt-1">{{ student.username }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- نمودار هفتگی -->
+  <div class="col-md-7">
+    <div class="card p-3">
+      <h6 class="mb-3">📈 مطالعه این هفته به تفکیک روز</h6>
+      <canvas id="weekChart" height="150"></canvas>
+    </div>
+    <!-- مطالعه به تفکیک درس -->
+    <div class="card p-3 mt-3">
+      <h6 class="mb-3">📚 به تفکیک درس</h6>
+      {% for log in subject_logs %}
+      <div class="d-flex justify-content-between mb-2">
+        <span>{{ log.subject__name }}</span>
+        <div class="d-flex align-items-center gap-2" style="width:60%">
+          <div class="progress flex-grow-1" style="height:8px">
+            <div class="progress-bar" style="width:{% widthratio log.total total_this 100 %}%"></div>
+          </div>
+          <span class="small text-muted">{{ log.total }} دقیقه</span>
+        </div>
+      </div>
+      {% empty %}
+      <p class="text-muted">هنوز گزارشی نیست.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- گزارش‌ها و پیام‌ها -->
+  <div class="col-md-5">
+    <div class="card p-3 mb-3">
+      <h6 class="mb-3">📝 گزارش‌های دانش‌آموز</h6>
+      <div style="max-height:200px;overflow-y:auto">
+        {% for r in reports %}
+        <div class="border-bottom pb-2 mb-2">
+          <div class="small text-muted">{{ r.created_at|date:"Y/m/d" }}</div>
+          <div class="fw-bold small">{{ r.title }}</div>
+          <div class="small">{{ r.text }}</div>
+        </div>
+        {% empty %}
+        <p class="text-muted small">گزارشی نیست.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card p-3">
+      <h6 class="mb-3">💬 پیام‌های ادمین</h6>
+      <a href="/admin/school_panel/adminreport/add/?student={{ student.id }}"
+         class="btn btn-sm btn-primary mb-3">+ پیام جدید</a>
+      <div style="max-height:200px;overflow-y:auto">
+        {% for m in admin_msgs %}
+        <div class="border-bottom pb-2 mb-2">
+          <div class="d-flex justify-content-between">
+            <div class="small text-muted">{{ m.created_at|date:"Y/m/d" }}</div>
+            <span class="badge {% if m.is_read %}bg-secondary{% else %}bg-danger{% endif %} small">
+              {% if m.is_read %}خوانده{% else %}نخوانده{% endif %}
+            </span>
+          </div>
+          <div class="fw-bold small">{{ m.title }}</div>
+          <div class="small">{{ m.text }}</div>
+        </div>
+        {% empty %}
+        <p class="text-muted small">پیامی نیست.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const days  = [{% for l in weekly_logs %}"{{ l.date }}",{% endfor %}];
+const mins  = [{% for l in weekly_logs %}{{ l.total }},{% endfor %}];
+new Chart(document.getElementById("weekChart"), {
+  type: "bar",
+  data: {
+    labels: days,
+    datasets: [{ label: "دقیقه مطالعه", data: mins,
+      backgroundColor: "#0d6efd88", borderColor: "#0d6efd", borderWidth: 1 }]
+  },
+  options: { responsive: true, plugins: { legend: { display: false } } }
+});
+</script>
+{% endblock %}

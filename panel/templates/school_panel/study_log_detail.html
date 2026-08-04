@@ -1,0 +1,94 @@
+{% extends "school_panel/base.html" %}
+{% block title %}گزارش {{ student.full_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-4">
+    <a href="/study-logs/?date={{ date_str }}" class="btn btn-sm btn-outline-secondary">← برگشت</a>
+    <h4 class="mb-0">📚 {{ student.full_name }} — {{ date_str }}</h4>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-7">
+        <div class="card p-3">
+            <h6 class="mb-3">درس‌های مطالعه شده</h6>
+            <table class="table table-sm">
+                <thead>
+                    <tr><th>درس</th><th>دقیقه</th><th>درصد</th></tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td>{{ log.subject.name }}</td>
+                        <td><b>{{ log.minutes }}</b></td>
+                        <td>
+                            <div class="progress" style="height:8px">
+                                <div class="progress-bar"
+                                     style="width:{% widthratio log.minutes total 100 %}%"></div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot class="table-light">
+                    <tr>
+                        <td><b>مجموع</b></td>
+                        <td><b>{{ total }} دقیقه</b></td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="card p-3 mt-3">
+            <h6 class="mb-3">📝 یادداشت تکمیل برنامه</h6>
+            {% if completion_note %}
+            <p class="mb-0">{{ completion_note }}</p>
+            {% else %}
+            <p class="text-muted mb-0">یادداشتی ثبت نشده.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card p-3">
+            <h6 class="mb-3">اطلاعات دانش‌آموز</h6>
+            <div class="small">
+                <div class="mb-1"><b>پایه:</b> {{ student.grade|default:"—" }}</div>
+                <div class="mb-1"><b>گروه:</b> {{ student.group_name|default:"—" }}</div>
+                <div><b>یوزرنیم:</b> {{ student.username }}</div>
+            </div>
+            <a href="/student/{{ student.id }}/"
+               class="btn btn-sm btn-outline-primary mt-3 w-100">پروفایل کامل</a>
+        </div>
+
+        <!-- فرم تأیید -->
+        <div class="card p-3 mt-3 border-success">
+            <h6 class="mb-2 text-success">✅ تأیید گزارش</h6>
+            {% if approved %}
+            <div class="alert alert-success py-2 mb-0">✅ پیام با موفقیت ارسال شد.</div>
+            {% else %}
+            <form method="post" action="/study-logs/{{ student.id }}/{{ date_str }}/approve/" id="approveForm">
+                {% csrf_token %}
+                <textarea name="message" class="form-control form-control-sm mb-2" rows="3">{{ default_msg }}</textarea>
+                <button type="submit" class="btn btn-success btn-sm w-100" id="approveBtn">
+                    ✅ تأیید و ارسال پیام
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const form = document.getElementById("approveForm");
+if (form) {
+    form.addEventListener("submit", function() {
+        const btn = document.getElementById("approveBtn");
+        btn.disabled = true;
+        btn.textContent = "در حال ارسال...";
+    });
+}
+</script>
+{% endblock %}
