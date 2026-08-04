@@ -95,7 +95,7 @@ cd BALE_BOT
 **`bot/.env`:**
 ```env
 BOT_TOKEN=توکن_ربات_بله
-DATABASE_URL=postgresql://schoolbot:SchoolBot2026@postgres/schooldb
+DATABASE_URL=postgresql:url
 BACKUP_BOT_TOKEN=توکن_ربات_تلگرام_برای_بکاپ
 BACKUP_CHAT_ID=chat_id_خودت
 ```
@@ -105,7 +105,7 @@ BACKUP_CHAT_ID=chat_id_خودت
 DJANGO_SECRET_KEY=یه_کلید_تصادفی_طولانی
 DEBUG=False
 ALLOWED_HOSTS=your-domain.ir,www.your-domain.ir,your-vps-ip,localhost
-DATABASE_URL=postgresql://schoolbot:SchoolBot2026@postgres/schooldb
+DATABASE_URL=postgresql://url
 ```
 
 ### ۳. اجرا
